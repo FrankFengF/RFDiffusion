@@ -611,7 +611,17 @@ class AbSampler(Sampler):
                                     state_prev = None,
                                     t=torch.tensor(t),
                                     return_infer=True,
-                                    motif_mask=self.diffusion_mask.squeeze().to(self.device))   
+                                    motif_mask=self.diffusion_mask.squeeze().to(self.device)) 
+                # Start Editting: save pair embedding
+                if t == final_step and rec == self.recycle_schedule[t-1] - 1:
+                    os.makedirs(os.path.dirname(self.inf_conf.output_prefix), exist_ok=True)
+
+                    save_path = f"{self.inf_conf.output_prefix}_pair_{os.getpid()}.pt"
+
+                    torch.save(pair_prev.detach().cpu(), save_path)
+
+                    print(f"[INFO] Pair embedding saved to {save_path}")
+                # End Editting
 
                 # To permit 'recycling' within a timestep, in a manner akin to how this model was trained
                 # Aim is to basically just replace the xyz_t with the model's last px0, and to *not* recycle the state, pair or msa embeddings
